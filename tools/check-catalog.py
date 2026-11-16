@@ -6,7 +6,7 @@
 - правила подбора в `AppMVP/Core/Pure/CarCatalog.swift` (`Rule("slug", …)`
   и `plateOverrides`);
 - файлы `AppMVP/Resources/CarCatalog/<slug>.heic`;
-- списки генерации `tools/catalog_cars.json` и `tools/catalog_cars_next.json`.
+- списки генерации `tools/catalog_cars*.json`.
 
 Правило без файла — не безобидная строка: `CarCatalogPreview` на любой
 найденный слаг рисует серую подложку и ждёт кадр, которого нет. Файл без
@@ -16,13 +16,12 @@
 
 Запуск: python3 tools/check-catalog.py     # код возврата 1 при расхождении
 """
-import json, os, re, sys
+import glob, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SWIFT = os.path.join(ROOT, "AppMVP", "Core", "Pure", "CarCatalog.swift")
 ASSETS = os.path.join(ROOT, "AppMVP", "Resources", "CarCatalog")
-LISTS = [os.path.join(ROOT, "tools", "catalog_cars.json"),
-         os.path.join(ROOT, "tools", "catalog_cars_next.json")]
+LISTS = sorted(glob.glob(os.path.join(ROOT, "tools", "catalog_cars*.json")))
 
 
 def main():

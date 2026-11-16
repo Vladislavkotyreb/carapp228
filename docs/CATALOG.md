@@ -11,9 +11,9 @@
 
 | Шаг | Что именно | Где в коде |
 |---|---|---|
-| Модель | Nano Banana (Gemini flash-image) через OpenRouter, по словам пользователя; в журнале за 06.09 упомянут ключ AI Studio — провайдер не важен, важна модель | `tools/catalog_openrouter.py`, `MODEL` |
+| Модель старой серии | Nano Banana (`google/gemini-3.1-flash-image`) через OpenRouter, см. журнал за 06.09 | `tools/catalog_openrouter.py`, `MODEL` |
 | Промпт | `MASTER_PROMPT` из `car_image_gen.py`, **без единой правки**; `{car}` — «год марка модель кузов» | `tools/car_image_gen.py` |
-| Образец | **один на все машины**: ассет главной `Assets.xcassets/CarPhoto.imageset/car.png`. Стиль переносится, а машина на образце чужая любому слагу, копировать модели нечего | `HERO` в генераторе |
+| Образец | Исходный белый Lexus RX 1251×832 из прогона 06.09, сохранён отдельно. `CarPhoto` в приложении с 07.09 показывает машину под чехлом | `tools/catalog-reference.png` |
 | Сборка | **никакой.** Кадр модели как есть, только приведение к размеру прода (`as_is`). Так сделан прод 06.09 («кадры как есть, никакой постобработки»). Вырезка Vision и `compose_hero` (синтетический пол и отражение), которые 15.09 записали сюда как прод, машину серят и рисуют под ней фальшивое зеркало — пользователь 14.10.2026: «кал»; на тех же кадрах без сборки — «вот эти заебись». Остались за флагом `--compose`, для каталога не применять | `as_is` в `tools/catalog_openrouter.py` |
 | Прижатие фона | выключено (`floor=0`): у бананового сырья отражение под машиной яркостью 8–17 и низ шин 20–30, любой порог их съедает | `--floor 0` по умолчанию |
 | Размер | **1264×841**, как ассет главной и кадры прода; сырьё 1536×1024 и 1248×832 приводится к нему без обрезки (пропорции те же) | `as_is` |
@@ -27,9 +27,28 @@
 (`--model google/gemini-3.1-flash-image`). Для картинок OpenRouter требует
 на балансе не меньше $1.00 — при меньшем отвечает 402 и не генерирует.
 
+## Встроенная модель Codex
+
+Партия от 16.11.2026 сделана встроенной моделью Codex с исходным
+`tools/catalog-reference.png` и тем же `MASTER_PROMPT`. Для каждого кузова
+подставляется его год и модель из списка генерации. Перед мастер-промптом
+задаётся назначение образца и сохраняется композиция:
+
+> One finished photorealistic automotive catalog image, landscape 3:2.
+> Recreate the attached Lexus RX studio photo with the requested production
+> car. Match the elevated three-quarter camera, approximately 87% frame
+> width, neutral white paint, dark glass and wheels, black corners, soft
+> dim contact shadow and faint reflection. Nose points right. Keep the
+> whole car and tires in frame. Preserve the requested model's factory
+> body shape, roofline, glazing, headlights, grille and bumper.
+
+Второй образец годится для сверки деталей конкретного кузова. Освещение и
+ракурс берутся с исходного Lexus. Кадры принимаются после сравнения с
+Lexus и старой серией. В каталог импортируется версия 1264×841, HEIC 80.
+
 ## Порядок работы, обязательный
 
-1. `python3 tools/catalog_openrouter.py --dry-run` — что и с каким образцом.
+1. `python3 tools/catalog_openrouter.py --dry-run` — у каждой машины указан образец Lexus RX.
 2. `--limit 2` — два кадра. Открыть рядом с любым `.heic` из каталога.
    Смотреть четыре вещи: **та ли машина**, целые ли шины, есть ли
    отражение под порогами, вправо ли морда.
@@ -81,6 +100,12 @@
 
 - `tools/catalog_cars.json` — 75 машин прода; `tools/catalog_cars_next.json` —
   65 второй очереди, по частоте в РФ, и 40 поколений BMW (14.10.2026).
+- `tools/catalog_cars_expansion.json` — 50 дополнительных моделей. Подборка
+  закрывает пробелы каталога по российским [продажам новых машин](https://www.autostat.ru/press-releases/63433/),
+  [вторичному рынку](https://www.autostat.ru/news/63327/),
+  [импорту с пробегом](https://eng.autostat.ru/news/26512/),
+  [премиум-сегменту](https://www.autostat.ru/infographics/61701/) и
+  [электромобилям](https://www.autostat.ru/news/63408/).
 - `tools/catalog_redo.txt` — какие кадры первой партии были с чужой машиной.
 - `~/canary-catalog/raw/*.raw.png` — сырьё всех кадров второй очереди
   (14.10.2026 — все 65 в каталоге); `~/canary-catalog/flip/` — отражённые

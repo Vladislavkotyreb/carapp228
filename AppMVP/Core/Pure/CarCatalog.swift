@@ -31,12 +31,16 @@ enum CarCatalog {
         let tokens = normalize(name)
         guard !tokens.isEmpty else { return nil }
         let year = generation.flatMap(firstYear)
+        let generationTokens = generation.map(normalize) ?? []
 
         for brand in brands where brand.aliases.contains(where: tokens.contains) {
             for rule in brand.rules {
                 guard rule.groups.allSatisfy({ group in
                     tokens.contains { token in group.matches(token) }
                 }) else { continue }
+                if let codes = rule.generationCodes,
+                   !tokens.contains(where: codes.matches),
+                   !generationTokens.contains(where: codes.matches) { continue }
                 if let year, let range = rule.years, !range.contains(year) { continue }
                 return rule.slug
             }
@@ -70,6 +74,8 @@ enum CarCatalog {
     static func normalize(_ name: String) -> [String] {
         name.lowercased()
             .replacingOccurrences(of: "ё", with: "е")
+            .replacingOccurrences(of: "x50+", with: "x50plus")
+            .replacingOccurrences(of: "х50+", with: "х50плюс")
             .split { !$0.isLetter && !$0.isNumber }
             .map(String.init)
     }
@@ -97,12 +103,15 @@ enum CarCatalog {
     struct Rule {
         let slug: String
         let groups: [Group]
-        var years: ClosedRange<Int>?
+        let years: ClosedRange<Int>?
+        let generationCodes: Group?
 
-        init(_ slug: String, _ groups: Group..., years: ClosedRange<Int>? = nil) {
+        init(_ slug: String, _ groups: Group..., years: ClosedRange<Int>? = nil,
+             generationCodes: Group? = nil) {
             self.slug = slug
             self.groups = groups
             self.years = years
+            self.generationCodes = generationCodes
         }
     }
 
@@ -118,6 +127,12 @@ enum CarCatalog {
 
     static let brands: [Brand] = [
         Brand("lada", "лада", "ваз", "vaz", rules: [
+            Rule("lada-iskra", Group("iskra", "искра")),
+            Rule("lada-oka", Group("oka", "ока", "1111", "11113")),
+            Rule("lada-2105", Group("2105", "21051", "21053", "21054")),
+            Rule("lada-2104", Group("2104", "21041", "21043", "21044", "21045")),
+            Rule("lada-2115", Group("2115", "21150", "21154")),
+            Rule("lada-2112", Group("2112", "21120", "21122", "21123", "21124")),
             Rule("lada-vesta-sw", Group("vesta", "веста"), Group("sw", "cross", "кросс")),
             Rule("lada-vesta", Group("vesta", "веста")),
             Rule("lada-granta", Group("granta", "гранта", "2190", "2191")),
@@ -134,6 +149,7 @@ enum CarCatalog {
             Rule("lada-2106", Group("2106", "21061", "21063", "21065")),
         ]),
         Brand("kia", "киа", rules: [
+            Rule("kia-carnival", Group("carnival", "карнивал", "карнавал")),
             Rule("kia-rio-4", Group("rio", "рио"), years: 2017...2049),
             Rule("kia-rio-3", Group("rio", "рио"), years: 1950...2016),
             Rule("kia-rio-4", Group("rio", "рио")),
@@ -148,6 +164,7 @@ enum CarCatalog {
             Rule("kia-optima", Group("optima", "оптима")),
         ]),
         Brand("hyundai", "хендэ", "хенде", "хендай", "хундай", "хюндай", rules: [
+            Rule("hyundai-palisade", Group("palisade", "палисад", "палисейд")),
             Rule("hyundai-solaris", Group("solaris", "солярис", "соларис")),
             Rule("hyundai-creta", Group("creta", "крета")),
             Rule("hyundai-tucson", Group("tucson", "туссан", "туксон")),
@@ -159,6 +176,13 @@ enum CarCatalog {
             Rule("hyundai-i30", Group("i30", "и30")),
         ]),
         Brand("toyota", "тойота", rules: [
+            Rule("toyota-corolla-cross", Group("corolla", "королла"), Group("cross", "кросс")),
+            Rule("toyota-highlander", Group("highlander", "хайлендер", "хайландер")),
+            Rule("toyota-alphard", Group("alphard", "альфард", "алфард")),
+            Rule("toyota-sienta", Group("sienta", "сиента", "сьента")),
+            Rule("toyota-prius", Group("prius", "приус")),
+            Rule("toyota-aqua", Group("aqua", "аква")),
+            Rule("toyota-yaris-cross", Group("yaris", "ярис"), Group("cross", "кросс")),
             // Явный индекс кузова сильнее года: «Camry XV40» — сороковая,
             // что бы ни стояло в поколении.
             Rule("toyota-camry-40", Group("xv40", "v40", "acv40")),
@@ -169,9 +193,12 @@ enum CarCatalog {
             Rule("toyota-corolla", Group("corolla", "королла")),
             Rule("toyota-rav4", Group("rav4", "rav", "рав4", "рав")),
             Rule("toyota-lc-prado", Group("prado", "прадо")),
+            Rule("toyota-lc300", Group("300"), Group("land", "ленд", "лэнд", "cruiser", "крузер")),
+            Rule("toyota-lc300", generationCodes: Group("lc300", "j300", "vja300", "fja300")),
             Rule("toyota-lc200", Group("land", "ленд", "лэнд", "cruiser", "крузер", "lc200", "200")),
         ]),
         Brand("volkswagen", "фольксваген", "vw", rules: [
+            Rule("vw-taos", Group("taos", "таос")),
             Rule("vw-polo", Group("polo", "поло")),
             Rule("vw-tiguan", Group("tiguan", "тигуан")),
             Rule("vw-passat", Group("passat", "пассат")),
@@ -180,6 +207,7 @@ enum CarCatalog {
             Rule("vw-touareg", Group("touareg", "туарег")),
         ]),
         Brand("renault", "рено", rules: [
+            Rule("renault-symbol", Group("symbol", "симбол", "символ")),
             Rule("renault-logan", Group("logan", "логан")),
             Rule("renault-sandero", Group("sandero", "сандеро")),
             Rule("renault-duster", Group("duster", "дастер")),
@@ -189,7 +217,12 @@ enum CarCatalog {
             Rule("renault-fluence", Group("fluence", "флюенс")),
         ]),
         Brand("skoda", "шкода", rules: [
-            Rule("skoda-octavia-a7", Group("octavia", "октавия"), years: 2013...2049),
+            Rule("skoda-octavia-a8", Group("octavia", "октавия"),
+                 generationCodes: Group("a8", "а8", "nx")),
+            Rule("skoda-octavia-a7", Group("octavia", "октавия"),
+                 generationCodes: Group("a7", "а7", "5e", "5е")),
+            Rule("skoda-octavia-a8", Group("octavia", "октавия"), years: 2021...2049),
+            Rule("skoda-octavia-a7", Group("octavia", "октавия"), years: 2013...2020),
             Rule("skoda-octavia-a5", Group("octavia", "октавия"), years: 1950...2012),
             Rule("skoda-octavia-a7", Group("octavia", "октавия")),
             Rule("skoda-rapid", Group("rapid", "рапид")),
@@ -200,6 +233,8 @@ enum CarCatalog {
             Rule("skoda-karoq", Group("karoq", "карок")),
         ]),
         Brand("nissan", "ниссан", rules: [
+            Rule("nissan-leaf", Group("leaf", "лиф", "зе1", "ze1")),
+            Rule("nissan-serena", Group("serena", "серена")),
             Rule("nissan-almera", Group("almera", "альмера")),
             Rule("nissan-qashqai", Group("qashqai", "кашкай")),
             Rule("nissan-x-trail", Group("x", "xtrail", "икстрейл"), Group("trail", "xtrail", "трейл", "икстрейл")),
@@ -231,11 +266,16 @@ enum CarCatalog {
             Rule("daewoo-matiz", Group("matiz", "матиз")),
         ]),
         Brand("mazda", "мазда", rules: [
+            Rule("mazda-cx30", Group("cx30", "сх30")),
+            Rule("mazda-cx30", Group("cx", "сх"), Group("30")),
+            Rule("mazda-cx50", Group("cx50", "сх50")),
+            Rule("mazda-cx50", Group("cx", "сх"), Group("50")),
             Rule("mazda-cx5", Group("cx5", "cx", "сх5", "сх")),
             Rule("mazda-3", Group("3", "три")),
             Rule("mazda-6", Group("6", "шесть")),
         ]),
         Brand("mitsubishi", "митсубиси", "мицубиси", "митсубиши", rules: [
+            Rule("mitsubishi-delica-d5", Group("delica", "делика"), Group("d5", "5", "cv1w", "cv2w", "cv4w", "cv5w")),
             Rule("mitsubishi-lancer", Group("lancer", "лансер", "ланцер")),
             Rule("mitsubishi-outlander", Group("outlander", "аутлендер")),
             Rule("mitsubishi-asx", Group("asx", "асх")),
@@ -243,6 +283,7 @@ enum CarCatalog {
             Rule("mitsubishi-pajero-4", Group("pajero", "паджеро")),
         ]),
         Brand("haval", "хавейл", "хавал", rules: [
+            Rule("haval-m6", Group("m6", "м6")),
             Rule("haval-jolion", Group("jolion", "джолион")),
             Rule("haval-f7", Group("f7", "f7x", "ф7")),
             Rule("haval-dargo", Group("dargo", "дарго")),
@@ -253,6 +294,7 @@ enum CarCatalog {
             Rule("chery-tiggo8", Group("tiggo", "тигго"), Group("8", "8pro")),
         ]),
         Brand("geely", "джили", "джели", rules: [
+            Rule("geely-cityray", Group("cityray", "ситирей", "ситирэй")),
             Rule("geely-coolray", Group("coolray", "кулрей")),
             Rule("geely-atlas", Group("atlas", "атлас")),
             Rule("geely-monjaro", Group("monjaro", "монджаро")),
@@ -363,6 +405,8 @@ enum CarCatalog {
         // Без `c*`/`e*`: такой префикс ловил «class» из «GL-Class», и GL
         // получал кадр C-класса. Индексы моделей перечислены явно.
         Brand("mercedes", "мерседес", "benz", rules: [
+            Rule("mercedes-glc", Group("glc", "глц", "гээлц", "x253", "c253", "x254", "c254", "glc200", "glc250", "glc300")),
+            Rule("mercedes-gle", Group("gle", "гле", "w167", "v167", "c167", "gle300", "gle350", "gle400", "gle450")),
             Rule("mercedes-gl", Group("gl", "гл", "gls", "x166")),
             Rule("mercedes-ml", Group("ml", "мл", "w164", "w166", "ml250",
                                       "ml280", "ml300", "ml320", "ml350")),
@@ -388,12 +432,14 @@ enum CarCatalog {
                                           "c220", "c250", "c300")),
         ]),
         Brand("audi", "ауди", rules: [
+            Rule("audi-a3", Group("a3", "а3")),
             Rule("audi-a4", Group("a4", "а4")),
             Rule("audi-q5", Group("q5", "ку5")),
             Rule("audi-a6-c6", Group("a6", "а6")),
             Rule("audi-q7", Group("q7", "ку7")),
         ]),
         Brand("lexus", "лексус", rules: [
+            Rule("lexus-nx", Group("nx", "нх", "nx200", "nx250", "nx300", "nx350", "nx350h", "nx450h")),
             Rule("lexus-rx", Group("rx", "рх")),
         ]),
         Brand("uaz", "уаз", rules: [
@@ -401,11 +447,16 @@ enum CarCatalog {
             Rule("uaz-hunter", Group("hunter", "хантер", "315195")),
         ]),
         Brand("opel", "опель", rules: [
+            Rule("opel-zafira", Group("zafira", "зафира")),
             Rule("opel-astra", Group("astra", "астра")),
             Rule("opel-insignia", Group("insignia", "инсигния")),
             Rule("opel-corsa", Group("corsa", "корса")),
         ]),
         Brand("honda", "хонда", rules: [
+            Rule("honda-freed", Group("freed", "фрид", "фреед")),
+            Rule("honda-fit", Group("fit", "фит")),
+            Rule("honda-vezel", Group("vezel", "везел", "везель")),
+            Rule("honda-stepwgn", Group("stepwgn", "stepwagon", "степвагон", "степвэгон", "степвгон")),
             Rule("honda-crv", Group("crv", "cr", "срв")),
             Rule("honda-civic", Group("civic", "цивик", "сивик")),
             Rule("honda-accord", Group("accord", "аккорд")),
@@ -415,6 +466,8 @@ enum CarCatalog {
             Rule("subaru-outback", Group("outback", "аутбек")),
         ]),
         Brand("suzuki", "сузуки", rules: [
+            Rule("suzuki-swift", Group("swift", "свифт")),
+            Rule("suzuki-jimny", Group("jimny", "джимни", "джимный")),
             Rule("suzuki-grand-vitara", Group("grand", "гранд"), Group("vitara", "витара")),
         ]),
         Brand("volvo", "вольво", rules: [
@@ -425,9 +478,11 @@ enum CarCatalog {
             Rule("changan-cs55", Group("cs55")),
         ]),
         Brand("exeed", "эксид", rules: [
+            Rule("exeed-lx", Group("lx", "лх", "лкс")),
             Rule("exeed-txl", Group("txl", "тхл")),
         ]),
         Brand("jetour", "джетур", rules: [
+            Rule("jetour-dashing", Group("dashing", "дашинг", "дэшинг")),
             Rule("jetour-x70", Group("x70", "х70")),
         ]),
         Brand("moskvich", "москвич", rules: [
@@ -437,7 +492,33 @@ enum CarCatalog {
             Rule("jaecoo-j7", Group("j7")),
         ]),
         Brand("belgee", "белджи", rules: [
+            Rule("belgee-x50-plus", Group("x50plus", "х50плюс")),
+            Rule("belgee-x70", Group("x70", "х70")),
+            Rule("belgee-x50-plus", Group("x50", "х50"), Group("plus", "плюс")),
             Rule("belgee-x50", Group("x50", "х50")),
+        ]),
+        Brand("tenet", "тенет", rules: [
+            Rule("tenet-t4l", Group("t4l", "т4л", "т4l", "t4л")),
+            Rule("tenet-t7", Group("t7", "т7")),
+            Rule("tenet-t4", Group("t4", "т4")),
+        ]),
+        Brand("peugeot", "пежо", rules: [
+            Rule("peugeot-308", Group("308")),
+        ]),
+        Brand("citroen", "citroën", "ситроен", rules: [
+            Rule("citroen-c4", Group("c4", "с4")),
+        ]),
+        Brand("gac", "гак", "гас", rules: [
+            Rule("gac-gs8", Group("gs8", "гс8")),
+        ]),
+        Brand("zeekr", "зикр", "зикер", rules: [
+            Rule("zeekr-001", Group("001")),
+        ]),
+        Brand("tank", "танк", rules: [
+            Rule("tank-300", Group("300")),
+        ]),
+        Brand("li", "lixiang", "лисян", "лисянг", "ли", rules: [
+            Rule("li-auto-l7", Group("l7", "л7")),
         ]),
     ]
 }

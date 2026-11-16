@@ -837,7 +837,24 @@ do {
           CarCatalog.slug(name: "Mercedes-Benz GL-Class"), "mercedes-gl")
     check("C-класс матчится по индексу",
           CarCatalog.slug(name: "Mercedes-Benz C180"), "mercedes-c-w205")
-    check("незнакомый бренд — nil", CarCatalog.slug(name: "Zeekr 001"), nil)
+    check("незнакомый бренд — nil", CarCatalog.slug(name: "Saturn Ion"), nil)
+    check("Zeekr 001", CarCatalog.slug(name: "Zeekr 001"), "zeekr-001")
+    check("ВАЗ 2112 — хэтчбек", CarCatalog.slug(name: "ВАЗ-2112"), "lada-2112")
+    check("ВАЗ 2115 — седан", CarCatalog.slug(name: "ВАЗ-2115"), "lada-2115")
+    check("ВАЗ 2114 — хэтчбек", CarCatalog.slug(name: "ВАЗ-2114"), "lada-2114")
+    check("Belgee X50+", CarCatalog.slug(name: "Belgee X50+"), "belgee-x50-plus")
+    check("Belgee X50", CarCatalog.slug(name: "Belgee X50"), "belgee-x50")
+    check("Tenet T4L", CarCatalog.slug(name: "Тенет Т4Л"), "tenet-t4l")
+    check("Corolla Cross", CarCatalog.slug(name: "Toyota Corolla Cross"), "toyota-corolla-cross")
+    check("Mazda CX-30", CarCatalog.slug(name: "Mazda CX-30"), "mazda-cx30")
+    check("Land Cruiser 300 по кузову",
+          CarCatalog.slug(name: "Toyota Land Cruiser", generation: "J300 (2021-2026)"),
+          "toyota-lc300")
+    check("Land Cruiser Prado", CarCatalog.slug(name: "Toyota Land Cruiser Prado"), "toyota-lc-prado")
+    check("Octavia A8 по кузову",
+          CarCatalog.slug(name: "Skoda Octavia", generation: "A8 (2020-2026)"), "skoda-octavia-a8")
+    check("Octavia A7 по году",
+          CarCatalog.slug(name: "Skoda Octavia", generation: "2018"), "skoda-octavia-a7")
     check("модель чужого бренда не матчится",
           CarCatalog.slug(name: "Москвич Веста"), nil)
     check("пасхалка по номеру важнее модели",

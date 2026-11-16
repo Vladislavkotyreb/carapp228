@@ -36,12 +36,13 @@ else
   slugs=()
   while IFS= read -r s; do slugs+=("$s"); done < <(
     python3 - "$REPO" <<'PY'
-import json, os, sys
-root = sys.argv[1]
-for name in ("catalog_cars.json", "catalog_cars_next.json"):
-    path = os.path.join(root, "tools", name)
-    if os.path.exists(path):
-        for car in json.load(open(path, encoding="utf-8")):
+import json
+from pathlib import Path
+import sys
+
+for path in sorted((Path(sys.argv[1]) / "tools").glob("catalog_cars*.json")):
+    with path.open(encoding="utf-8") as source:
+        for car in json.load(source):
             print(car["slug"])
 PY
   )

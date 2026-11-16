@@ -13,10 +13,10 @@ OpenRouter, а не по нашей оценке цены.
 же стиль, иначе карусель на главной поедет: часть машин в одном свете,
 часть в другом.
 
-**Образец — ассет главной `CarPhoto`, один на все машины.** Ровно так
-сделаны 64 банановых кадра прода (журнал 2026-09-06): стиль переносится
-с картинки, а машина на ней чужая любому слагу, и копировать модели
-нечего. Первая партия 2026-09-15 шла с образцом «та же марка и кузов»
+**Образец — исходный Lexus RX, один на весь каталог.** Это оригинал
+из прогона 2026-09-06. Он хранится отдельно от ассета главной `CarPhoto`,
+который сейчас показывает машину под чехлом. Первая партия 2026-09-15
+шла с образцом «та же марка и кузов»
 (`--reference-by-brand`) и получила под именем Camry XV40 семидесятую,
 под Pajero — УАЗ, под Outback — Весту SW: чем ближе образец, тем
 увереннее модель его перерисовывает. Флаг оставлен как памятник.
@@ -28,13 +28,8 @@ OpenRouter, а не по нашей оценке цены.
 3. На каждую — до `--attempts` попыток; кадр с нечёрным периметром
    бракуется (`edges_are_black`), из попыток остаётся лучшая по пику
    яркости краёв.
-4. Сборка кадра как у прода: сырьё сохраняется как `<slug>.raw.png`,
-   машина вырезается Vision (`tools/cutout.swift`, бинарник собирается
-   сам при первом запуске), `compose_hero` кладёт под неё единый пол и
-   тень, 1264×841. Вырезка не украшение: без неё отражение из сырья
-   считается машиной и ложится чёрной полосой поверх синтетического
-   пола — колёса тонут. Так вышла вся первая партия 2026-09-15, и её
-   можно пересобрать бесплатно: `--recompose`.
+4. Сохраняет оригинал как `<slug>.raw.png` и приводит копию к 1264×841
+   с исходными светом, тенью и отражением модели.
 5. После каждого ответа складывает фактическую стоимость. Кончился
    бюджет — останавливается и печатает, докуда дошёл.
 
@@ -71,6 +66,7 @@ from __future__ import annotations
 import argparse
 import base64
 import json
+import math
 import os
 import subprocess
 import sys
@@ -90,24 +86,23 @@ RAW = os.path.expanduser("~/canary-catalog/raw")
 API = "https://openrouter.ai/api/v1"
 CUTOUT_SRC = os.path.join(HERE, "cutout.swift")
 CUTOUT_BIN = os.path.expanduser("~/canary-catalog/cutout")
-# Образец по умолчанию — ассет главной. Им же, одним на всех, сделаны
-# 64 банановых кадра прода (журнал 2026-09-06): стиль переносится, а
-# машина в нём чужая для любого слага, копировать нечего.
-HERO = os.path.join(REPO, "AppMVP", "Resources", "Assets.xcassets",
-                    "CarPhoto.imageset", "car.png")
+HERO = os.path.join(HERE, "catalog-reference.png")
 
 # Nano Banana — ею сделан эталонный ассет, под неё подгонялась пятая
 # итерация мастер-промпта (см. комментарий в car_image_gen.py). Имена
 # моделей на OpenRouter меняются: не нашлась — `--list-models` покажет,
 # что там сейчас с картинками на выходе.
-MODEL = "google/gemini-2.5-flash-image"
+MODEL = "google/gemini-3.1-flash-image"
+STUDIO_FRAME_ESTIMATE = 0.068
+MIN_IMAGE_BALANCE = 1.0
 
 # Что просим сделать с образцом. Стиль показывается картинкой, а не
 # описывается словами заново: слова уже сказаны в мастер-промпте.
 REFERENCE_NOTE = (
-    "The attached image is the reference for style, not for the car model. "
-    "Match its lighting, black background, camera angle and framing exactly. "
-    "Draw a different car: "
+    "Recreate the reference exactly: match the slightly elevated camera, "
+    "framing, neutral studio lighting, black background, and soft contact "
+    "shadow with faint reflection beneath the tires. Only the car itself "
+    "changes. Use the body shape and details of the requested model: "
 )
 
 
@@ -136,6 +131,11 @@ def credits(key: str) -> tuple[float, float | None]:
     """(потрачено, лимит) по ключу. Лимит None — ключ без потолка."""
     data = request("/key", key=key).get("data", {})
     return float(data.get("usage") or 0), data.get("limit")
+
+
+def account_balance(key: str) -> float:
+    data = request("/credits", key=key)["data"]
+    return float(data["total_credits"]) - float(data["total_usage"])
 
 
 def list_models(key: str) -> None:
@@ -276,12 +276,15 @@ def generate(car: dict, key: str, model: str,
             "url": "data:image/png;base64," + base64.b64encode(png).decode()}})
     content.insert(0, {"type": "text", "text": text})
 
-    answer = request("/chat/completions", {
+    payload = {
         "model": model,
         "messages": [{"role": "user", "content": content}],
         "modalities": ["image", "text"],
         "usage": {"include": True},
-    }, key=key)
+    }
+    if model == MODEL:
+        payload["image_config"] = {"aspect_ratio": "3:2"}
+    answer = request("/chat/completions", payload, key=key)
 
     cost = float((answer.get("usage") or {}).get("cost") or 0)
     images = ((answer.get("choices") or [{}])[0].get("message") or {}).get("images") or []
@@ -415,8 +418,8 @@ def main() -> int:
     ap.add_argument("--model", default=MODEL)
     ap.add_argument("--cars", default=CARS_NEXT)
     ap.add_argument("--out", default=RAW)
-    ap.add_argument("--attempts", type=int, default=2,
-                    help="попыток на машину, пока края не станут чёрными")
+    ap.add_argument("--attempts", type=int, default=1,
+                    help="попыток на машину. По умолчанию один кадр для визуальной проверки")
     # Ноль, и это не мелочь. Прижатие к чёрному съедает у банановых
     # кадров низ шин и отражение под машиной (яркость 8-17) — первая партия
     # 2026-09-15 вся с плоско срезанными колёсами над чёрной полосой.
@@ -425,11 +428,7 @@ def main() -> int:
     ap.add_argument("--floor", type=int, default=0,
                     help="порог прижатия фона к чёрному; по умолчанию 0 — "
                          "иначе пропадают шины и отражение")
-    # Образец по умолчанию выключен. Первая партия (2026-09-15) показала:
-    # Nano Banana берёт из приложенного кадра не свет и ракурс, а саму
-    # машину — Camry XV40 вышла семидесятой, Pajero стал УАЗом, у половины
-    # партии под чужим именем нарисован образец. Мастер-промпт стиль
-    # держит и без картинки: под него и подгонялась пятая итерация.
+    # В каталоге один общий референс, варианты оставлены для диагностики.
     ap.add_argument("--no-reference", action="store_true",
                     help="без образца вовсе, только мастер-промпт")
     ap.add_argument("--reference-by-brand", action="store_true",
@@ -471,6 +470,10 @@ def main() -> int:
                     help="без сети: пересобрать кадры из уже лежащих в raw "
                          "(<slug>.raw.png, иначе <slug>.png) через вырезку")
     args = ap.parse_args()
+    if not math.isfinite(args.budget) or args.budget < 0:
+        ap.error("--budget должен быть конечным неотрицательным числом")
+    if args.attempts < 1:
+        ap.error("--attempts должен быть не меньше 1")
 
     forced: tuple[str, bytes] | None = None
     if args.reference:
@@ -480,8 +483,8 @@ def main() -> int:
         forced = (args.reference, png)
     elif not args.no_reference and not args.reference_by_brand:
         if not os.path.exists(HERO):
-            raise SystemExit(f"Нет ассета главной для образца: {HERO}")
-        forced = ("CarPhoto", open(HERO, "rb").read())
+            raise SystemExit(f"Нет исходного кадра Lexus RX: {HERO}")
+        forced = ("Lexus RX", open(HERO, "rb").read())
 
     # Pillow нужен постобработке, но зовётся она уже после генерации —
     # то есть после того, как деньги списаны. Поэтому проверка здесь,
@@ -546,6 +549,15 @@ def main() -> int:
             print(f"  {car['slug']:<26} {car['prompt']:<44} ← {mark}")
         return 0
 
+    if not todo:
+        return 0
+
+    balance = account_balance(key)
+    if balance <= MIN_IMAGE_BALANCE:
+        raise SystemExit(
+            f"Баланс OpenRouter ${balance:.3f}. Генерация требует остаток "
+            f"выше ${MIN_IMAGE_BALANCE:.2f}. Платные запросы не отправлены."
+        )
     used, limit = credits(key)
     if limit is not None:
         left = limit - used
@@ -557,16 +569,14 @@ def main() -> int:
     spent, made, failed, prices = 0.0, [], [], []
 
     def affordable() -> bool:
-        """Хватит ли на ещё один кадр. Сравнивать `spent < budget` мало:
-        при остатке в цент прогон всё равно шёл бы за кадром и вылезал за
-        бюджет на его полную цену. Цену берём по факту предыдущих, до
-        первого ответа — уступаем, иначе прогон не начнётся вовсе."""
-        next_cost = max(prices) if prices else 0.0
-        return spent + next_cost <= args.budget
+        """Для первого кадра используем оценку, затем фактическую цену."""
+        next_cost = max(prices, default=STUDIO_FRAME_ESTIMATE)
+        return (spent + next_cost <= args.budget
+                and balance - spent > MIN_IMAGE_BALANCE)
 
     for car in todo:
         if not affordable():
-            log(f"бюджет исчерпан — осталось несделанных: "
+            log(f"достигнут лимит бюджета или остатка — осталось несделанных: "
                 f"{len(todo) - len(made) - len(failed)}")
             break
         reference = forced
