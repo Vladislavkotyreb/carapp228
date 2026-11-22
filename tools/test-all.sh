@@ -20,6 +20,9 @@ python3 tools/check-typography.py | tail -1
 step "project.pbxproj"
 python3 tools/check-project.py | tail -1
 
+step "Каталог машин и маркеры карты"
+python3 tools/check-catalog.py
+
 step "Лицензии в бандле совпадают с docs/licenses"
 python3 tools/build-licenses.py --check
 
@@ -37,6 +40,9 @@ if [[ -z "$sim" ]]; then
   echo "нет загруженного симулятора iPhone: xcrun simctl boot <UDID> или SIM=<UDID>" >&2
   exit 1
 fi
+# Стартовое состояние для testGPSActivationPersistsAfterRelaunch. Сценарии
+# однократного доступа и отказа сами сбрасывают геолокацию перед запуском.
+xcrun simctl privacy "$sim" grant location-always com.vladislavkotyrev.appmvp
 # DerivedData — вне папки проекта: Рабочий стол в iCloud, см. CLAUDE.md.
 xcodebuild -project Beepy.xcodeproj -scheme AppMVP -sdk iphonesimulator \
   -destination "id=$sim" -derivedDataPath ~/Library/Developer/Xcode/DerivedData/beepy \

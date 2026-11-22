@@ -44,9 +44,8 @@ struct IssuesScreen: View {
     /// состоянием, потому что шторка в нём выглядит иначе — подтверждать нечего.
     @State private var emptyFindings: FindingsEmpty?
 
-    /// Что показывает шторка. Пока сервер разбора не настроен — заглушка,
-    /// после разбора — то, что вернул `cardiag`.
-    @State private var findings: [EngineIssue] = IssuesStub.findings
+    /// Находки текущего прослушивания.
+    @State private var findings: [EngineIssue] = []
     /// Хранится, чтобы отменить разбор при уходе с экрана: ответ приходит
     /// секундами позже, и без отмены он открывает шторку поверх другого раздела.
     @State private var analysisTask: Task<Void, Never>?
@@ -376,7 +375,7 @@ struct IssuesScreen: View {
         if isRecording {
             // Индикатор разбора — сразу по нажатию, пока запись дописывается
             // на фоновой очереди метра.
-            activity = DiagnosisCards.canDiagnose ? .analyzing : .idle
+            activity = .analyzing
             analysisTask?.cancel()
             analysisTask = Task {
                 let recording = await meter.stop()
@@ -398,13 +397,6 @@ struct IssuesScreen: View {
         // Прошлый отказ к новой записи отношения не имеет: без сброса шторка
         // осталась бы пустой даже там, где находки есть.
         emptyFindings = nil
-        guard DiagnosisCards.canDiagnose, recording != nil else {
-            activity = .idle
-            findings = IssuesStub.findings
-            showFindings = true
-            return
-        }
-        activity = .analyzing
         let outcome = await DiagnosisCards.run(recording: recording)
         guard !Task.isCancelled else { return }
         findings = outcome.cards

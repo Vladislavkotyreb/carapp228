@@ -68,6 +68,40 @@ final class StoreTests: XCTestCase {
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<Trip>()), 0)
     }
 
+    func testAccountDeletionErasesLinkedAndUnattachedRecordsFromDisk() throws {
+        let url = try temporaryDirectory().appendingPathComponent("default.store")
+        let (container, recovery) = AppStore.open(at: url)
+        XCTAssertNil(recovery)
+        let context = container.mainContext
+        let car = Car(plate: "", name: "Vesta", odometer: 10_000)
+        let trip = Trip(startedAt: .now.addingTimeInterval(-60), endedAt: .now, meters: 250, car: car)
+        let service = ServiceRecord(date: .now, mileage: 9000)
+        service.car = car
+        service.works = [ServiceWorkItem(title: "Масло", amount: 1000)]
+        let check = EngineCheck()
+        check.findings = [EngineFinding(title: "Проверка", detail: "", order: 0)]
+        context.insert(car)
+        context.insert(trip)
+        context.insert(service)
+        context.insert(check)
+        context.insert(Place(title: "Парковка", kind: .parking, latitude: 55.75, longitude: 37.61))
+        try context.save()
+        let snapshot = trip.snapshotKey
+        let reminder = ServiceReminder.key(createdAt: car.createdAt)
+        let removed = try AppStore.deleteAccountRecords(in: context)
+        XCTAssertEqual(removed.snapshotKeys, [snapshot])
+        XCTAssertEqual(removed.reminderKeys, [reminder])
+        let fresh = ModelContext(container)
+        XCTAssertEqual(try fresh.fetchCount(FetchDescriptor<Trip>()), 0)
+        XCTAssertEqual(try fresh.fetchCount(FetchDescriptor<Car>()), 0)
+        XCTAssertEqual(try fresh.fetchCount(FetchDescriptor<ServiceRecord>()), 0)
+        XCTAssertEqual(try fresh.fetchCount(FetchDescriptor<ServiceWorkItem>()), 0)
+        XCTAssertEqual(try fresh.fetchCount(FetchDescriptor<EngineCheck>()), 0)
+        XCTAssertEqual(try fresh.fetchCount(FetchDescriptor<EngineFinding>()), 0)
+        XCTAssertEqual(try fresh.fetchCount(FetchDescriptor<Place>()), 0)
+        XCTAssertTrue(try AppStore.deleteAccountRecords(in: fresh).snapshotKeys.isEmpty)
+    }
+
     /// Раньше на этом месте был `fatalError`: приложение падало на каждом
     /// запуске, пока файл не удалят руками.
     func testCorruptStoreIsMovedAsideAndAFreshOneOpens() throws {

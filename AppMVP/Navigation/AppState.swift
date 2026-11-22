@@ -123,22 +123,9 @@ final class AppState: ObservableObject {
         do {
             if TripSync.shared.hasAccount { try await TripSync.shared.deleteFromServer() }
             stopTracking()
-            let trips = try context.fetch(FetchDescriptor<Trip>())
-            let cars = try context.fetch(FetchDescriptor<Car>())
-            let snapshotKeys = trips.map(\.snapshotKey)
-            let carIDs = cars.map { ServiceReminder.key(createdAt: $0.createdAt) }
-            try context.transaction {
-                try context.delete(model: Trip.self)
-                try context.delete(model: EngineFinding.self)
-                try context.delete(model: EngineCheck.self)
-                try context.delete(model: ServiceWorkItem.self)
-                try context.delete(model: ServiceRecord.self)
-                try context.delete(model: Car.self)
-                try context.delete(model: Place.self)
-                try context.save()
-            }
-            snapshotKeys.forEach { TripSnapshots.remove(for: $0) }
-            carIDs.forEach { ServiceReminder.forget(id: $0) }
+            let removed = try AppStore.deleteAccountRecords(in: context)
+            removed.snapshotKeys.forEach { TripSnapshots.remove(for: $0) }
+            removed.reminderKeys.forEach { ServiceReminder.forget(id: $0) }
             try TripTracker.shared.clearLocalHistory()
             try AppleAccountKeychain.remove()
             account = nil

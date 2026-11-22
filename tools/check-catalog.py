@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Каталог кадров машин: правила, файлы и списки генерации сходятся.
 
-Три источника обязаны совпадать:
+Для каждого правила проверяется комплект ресурсов:
 
 - правила подбора в `AppMVP/Core/Pure/CarCatalog.swift` (`Rule("slug", …)`
   и `plateOverrides`);
 - файлы `AppMVP/Resources/CarCatalog/<slug>.heic`;
+- вид сверху `AppMVP/Resources/MapCars/<slug>.png` и профиль его рендера;
 - списки генерации `tools/catalog_cars*.json`.
 
 Правило без файла — не безобидная строка: `CarCatalogPreview` на любой
@@ -21,6 +22,8 @@ import glob, json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SWIFT = os.path.join(ROOT, "AppMVP", "Core", "Pure", "CarCatalog.swift")
 ASSETS = os.path.join(ROOT, "AppMVP", "Resources", "CarCatalog")
+MARKERS = os.path.join(ROOT, "AppMVP", "Resources", "MapCars")
+PROFILES = os.path.join(ROOT, "tools", "map-icons", "cars.json")
 LISTS = sorted(glob.glob(os.path.join(ROOT, "tools", "catalog_cars*.json")))
 
 
@@ -30,6 +33,9 @@ def main():
     overrides = set(re.findall(r'"[^"]+":\s*"([a-z0-9\-]+)"', src))
     referenced = rules | overrides
     files = {f[:-5] for f in os.listdir(ASSETS) if f.endswith(".heic")}
+    markers = {f[:-4] for f in os.listdir(MARKERS) if f.endswith(".png")}
+    with open(PROFILES, encoding="utf-8") as source:
+        profiles = {car["slug"] for car in json.load(source)}
     listed = set()
     for path in LISTS:
         if os.path.exists(path):
@@ -54,8 +60,16 @@ def main():
     if pending:
         print(f"ещё не сгенерировано ({len(pending)}): {', '.join(pending)}")
 
+    for label, slugs in [("маркеры карты", markers), ("профили рендера", profiles)]:
+        if missing := sorted(referenced - slugs):
+            bad += 1
+            print(f"ОШИБКА: {label}, пропущены: {', '.join(missing)}")
+        if orphaned := sorted(slugs - referenced):
+            bad += 1
+            print(f"ОШИБКА: {label}, без машины в каталоге: {', '.join(orphaned)}")
+
     print(f"правил: {len(rules)}, пасхалок: {len(overrides)}, файлов: {len(files)}, "
-          f"в списках: {len(listed)} — "
+          f"маркеров: {len(markers)}, профилей: {len(profiles)}, в списках: {len(listed)} — "
           + ("расхождения есть" if bad else "всё сходится"))
     return 1 if bad else 0
 

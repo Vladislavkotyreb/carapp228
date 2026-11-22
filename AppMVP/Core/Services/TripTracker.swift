@@ -81,6 +81,32 @@ enum AppStore {
         }
     }
 
+    @MainActor
+    static func deleteAccountRecords(in context: ModelContext) throws -> (snapshotKeys: [String], reminderKeys: [String]) {
+        let trips = try context.fetch(FetchDescriptor<Trip>())
+        let cars = try context.fetch(FetchDescriptor<Car>())
+        let snapshotKeys = trips.map(\.snapshotKey)
+        let reminderKeys = cars.map { ServiceReminder.key(createdAt: $0.createdAt) }
+
+        func deleteEach<Model: PersistentModel>(_ type: Model.Type) throws {
+            for record in try context.fetch(FetchDescriptor<Model>()) {
+                context.delete(record)
+            }
+        }
+        // Пакетное удаление нарушает обратную связь Trip.car. При удалении
+        // объектов SwiftData обновляет обе стороны связи в одной транзакции.
+        try context.transaction {
+            for trip in trips { context.delete(trip) }
+            try deleteEach(EngineFinding.self)
+            try deleteEach(EngineCheck.self)
+            try deleteEach(ServiceWorkItem.self)
+            try deleteEach(ServiceRecord.self)
+            for car in cars { context.delete(car) }
+            try deleteEach(Place.self)
+        }
+        return (snapshotKeys, reminderKeys)
+    }
+
     /// Файл базы и его спутники (`-wal`, `-shm`) — в сторону, с отметкой времени.
     private static func moveAside(_ url: URL) {
         let stamp = Int(Date().timeIntervalSince1970)

@@ -78,6 +78,29 @@ final class FlowTests: XCTestCase {
         capture("04-map", app: app)
     }
 
+    func testDeniedMicrophoneCannotProduceFindings() {
+        let app = XCUIApplication()
+        app.resetAuthorizationStatus(for: .microphone)
+        defer { app.resetAuthorizationStatus(for: .microphone) }
+        app.launchArguments = ["-beepy-ui-test", "-beepy-test-authenticated", "-beepy-seed", "-hasCompletedOnboarding", "YES"]
+        app.launch()
+        let diagnostics = app.buttons["Диагностика"]
+        XCTAssertTrue(diagnostics.waitForExistence(timeout: 10))
+        diagnostics.tap()
+        app.buttons["Слушать"].tap()
+
+        let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let deny = system.buttons.matching(NSPredicate(format: "label IN %@",
+            ["Don’t Allow", "Don't Allow", "Не разрешать", "Запретить"])).firstMatch
+        XCTAssertTrue(deny.waitForExistence(timeout: 10))
+        deny.tap()
+        app.buttons["Стоп"].tap()
+
+        let reason = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "микрофону")).firstMatch
+        XCTAssertTrue(reason.waitForExistence(timeout: 8))
+        XCTAssertFalse(app.buttons["Да, добавить ошибки"].exists)
+    }
+
     func testMapMileageCarPreview() {
         let app = launch(onboarded: true, seeded: true)
         XCTAssertTrue(app.buttons["Карта"].waitForExistence(timeout: 10))

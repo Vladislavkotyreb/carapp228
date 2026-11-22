@@ -678,12 +678,7 @@ enum DiagnosisCards {
         }
     }
 
-    /// Можно ли разбирать по-настоящему. Нет — работаем на заглушке, как
-    /// «Карта» без ключа.
-    static var canDiagnose: Bool { LocalDiagnosis.isAvailable || DiagnosisEndpoint.isConfigured }
-
-    /// Разбор записи целиком: локальная модель, сервер запасным путём,
-    /// ошибка — карточкой. Без записи или без моделей — заглушка.
+    /// Разбор записи на устройстве. Сервер доступен как запасной путь в отладке.
     static func run(recording: URL?) async -> Outcome {
         #if DEBUG
         // Съёмка состояний: микрофон симулятора слышит тишину, и разбор
@@ -700,14 +695,11 @@ enum DiagnosisCards {
         default: break
         }
         #endif
-        guard canDiagnose, let recording else {
-            #if DEBUG
-            return .findings(IssuesStub.findings)
-            #else
-            // В выпуске выдуманные находки показывать нельзя: без моделей
-            // или без записи — честный отказ.
+        guard let recording else {
+            return .empty(.failed(reason: "Проверьте доступ Beepy к\u{00A0}микрофону в\u{00A0}настройках iPhone"))
+        }
+        guard LocalDiagnosis.isAvailable || DiagnosisEndpoint.isConfigured else {
             return failure(DiagnosisError.notConfigured)
-            #endif
         }
         do {
             // Локальный разбор первым: модели лежат в бандле, сеть не

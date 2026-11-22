@@ -1,5 +1,11 @@
 [
   {
+    "slug": "audi-a3",
+    "body": "sedan",
+    "length": 4.46,
+    "width": 1.8
+  },
+  {
     "slug": "audi-a4",
     "body": "sedan",
     "length": 4.73,
@@ -28,6 +34,18 @@
     "body": "suv",
     "length": 4.33,
     "width": 1.8
+  },
+  {
+    "slug": "belgee-x50-plus",
+    "body": "suv",
+    "length": 4.38,
+    "width": 1.81
+  },
+  {
+    "slug": "belgee-x70",
+    "body": "suv",
+    "length": 4.54,
+    "width": 1.83
   },
   {
     "slug": "bmw-1-e87",
@@ -372,6 +390,12 @@
     "width": 1.8
   },
   {
+    "slug": "citroen-c4",
+    "body": "sedan",
+    "length": 4.64,
+    "width": 1.79
+  },
+  {
     "slug": "daewoo-matiz",
     "body": "hatch",
     "length": 3.5,
@@ -382,6 +406,12 @@
     "body": "sedan",
     "length": 4.48,
     "width": 1.66
+  },
+  {
+    "slug": "exeed-lx",
+    "body": "suv",
+    "length": 4.53,
+    "width": 1.85
   },
   {
     "slug": "exeed-txl",
@@ -426,10 +456,22 @@
     "width": 1.85
   },
   {
+    "slug": "gac-gs8",
+    "body": "box",
+    "length": 4.98,
+    "width": 1.95
+  },
+  {
     "slug": "geely-atlas",
     "body": "suv",
     "length": 4.54,
     "width": 1.83
+  },
+  {
+    "slug": "geely-cityray",
+    "body": "suv",
+    "length": 4.51,
+    "width": 1.87
   },
   {
     "slug": "geely-coolray",
@@ -474,6 +516,12 @@
     "width": 1.84
   },
   {
+    "slug": "haval-m6",
+    "body": "suv",
+    "length": 4.66,
+    "width": 1.83
+  },
+  {
     "slug": "honda-accord",
     "body": "sedan",
     "length": 4.89,
@@ -490,6 +538,30 @@
     "body": "suv",
     "length": 4.59,
     "width": 1.82
+  },
+  {
+    "slug": "honda-fit",
+    "body": "hatch",
+    "length": 4.0,
+    "width": 1.7
+  },
+  {
+    "slug": "honda-freed",
+    "body": "box",
+    "length": 4.27,
+    "width": 1.7
+  },
+  {
+    "slug": "honda-stepwgn",
+    "body": "box",
+    "length": 4.76,
+    "width": 1.7
+  },
+  {
+    "slug": "honda-vezel",
+    "body": "suv",
+    "length": 4.33,
+    "width": 1.79
   },
   {
     "slug": "hyundai-accent",
@@ -522,6 +594,12 @@
     "width": 1.8
   },
   {
+    "slug": "hyundai-palisade",
+    "body": "suv",
+    "length": 4.98,
+    "width": 1.98
+  },
+  {
     "slug": "hyundai-santa-fe",
     "body": "suv",
     "length": 4.77,
@@ -552,10 +630,22 @@
     "width": 1.87
   },
   {
+    "slug": "jetour-dashing",
+    "body": "suv",
+    "length": 4.59,
+    "width": 1.9
+  },
+  {
     "slug": "jetour-x70",
     "body": "suv",
     "length": 4.74,
     "width": 1.9
+  },
+  {
+    "slug": "kia-carnival",
+    "body": "box",
+    "length": 5.16,
+    "width": 2.0
   },
   {
     "slug": "kia-ceed",
@@ -624,6 +714,18 @@
     "width": 1.85
   },
   {
+    "slug": "lada-2104",
+    "body": "wagon",
+    "length": 4.12,
+    "width": 1.62
+  },
+  {
+    "slug": "lada-2105",
+    "body": "sedan",
+    "length": 4.13,
+    "width": 1.62
+  },
+  {
     "slug": "lada-2106",
     "body": "box",
     "length": 4.17,
@@ -648,9 +750,21 @@
     "width": 1.68
   },
   {
+    "slug": "lada-2112",
+    "body": "hatch",
+    "length": 4.17,
+    "width": 1.68
+  },
+  {
     "slug": "lada-2114",
     "body": "hatch",
     "length": 4.12,
+    "width": 1.65
+  },
+  {
+    "slug": "lada-2115",
+    "body": "sedan",
+    "length": 4.33,
     "width": 1.65
   },
   {
@@ -658,6 +772,12 @@
     "body": "sedan",
     "length": 4.27,
     "width": 1.7
+  },
+  {
+    "slug": "lada-iskra",
+    "body": "sedan",
+    "length": 4.33,
+    "width": 1.78
   },
   {
     "slug": "lada-kalina",
@@ -684,6 +804,12 @@
     "width": 1.8
   },
   {
+    "slug": "lada-oka",
+    "body": "hatch",
+    "length": 3.2,
+    "width": 1.42
+  },
+  {
     "slug": "lada-priora",
     "body": "sedan",
     "length": 4.35,
@@ -708,10 +834,22 @@
     "width": 1.76
   },
   {
+    "slug": "lexus-nx",
+    "body": "suv",
+    "length": 4.66,
+    "width": 1.87
+  },
+  {
     "slug": "lexus-rx",
     "body": "suv",
     "length": 4.89,
     "width": 1.9
+  },
+  {
+    "slug": "li-auto-l7",
+    "body": "suv",
+    "length": 5.05,
+    "width": 2.0
   },
   {
     "slug": "mazda-3",
@@ -726,10 +864,22 @@
     "width": 1.84
   },
   {
+    "slug": "mazda-cx30",
+    "body": "suv",
+    "length": 4.4,
+    "width": 1.8
+  },
+  {
     "slug": "mazda-cx5",
     "body": "suv",
     "length": 4.55,
     "width": 1.84
+  },
+  {
+    "slug": "mazda-cx50",
+    "body": "suv",
+    "length": 4.72,
+    "width": 1.92
   },
   {
     "slug": "mercedes-c-w204",
@@ -762,6 +912,18 @@
     "width": 1.94
   },
   {
+    "slug": "mercedes-glc",
+    "body": "suv",
+    "length": 4.66,
+    "width": 1.89
+  },
+  {
+    "slug": "mercedes-gle",
+    "body": "suv",
+    "length": 4.92,
+    "width": 1.95
+  },
+  {
     "slug": "mercedes-ml",
     "body": "suv",
     "length": 4.8,
@@ -772,6 +934,12 @@
     "body": "suv",
     "length": 4.3,
     "width": 1.77
+  },
+  {
+    "slug": "mitsubishi-delica-d5",
+    "body": "box",
+    "length": 4.8,
+    "width": 1.8
   },
   {
     "slug": "mitsubishi-lancer",
@@ -816,6 +984,12 @@
     "width": 1.77
   },
   {
+    "slug": "nissan-leaf",
+    "body": "hatch",
+    "length": 4.49,
+    "width": 1.79
+  },
+  {
     "slug": "nissan-murano",
     "body": "suv",
     "length": 4.9,
@@ -832,6 +1006,12 @@
     "body": "suv",
     "length": 4.38,
     "width": 1.84
+  },
+  {
+    "slug": "nissan-serena",
+    "body": "box",
+    "length": 4.77,
+    "width": 1.74
   },
   {
     "slug": "nissan-teana",
@@ -882,6 +1062,18 @@
     "width": 1.86
   },
   {
+    "slug": "opel-zafira",
+    "body": "wagon",
+    "length": 4.47,
+    "width": 1.8
+  },
+  {
+    "slug": "peugeot-308",
+    "body": "hatch",
+    "length": 4.28,
+    "width": 1.82
+  },
+  {
     "slug": "renault-arkana",
     "body": "coupeSUV",
     "length": 4.55,
@@ -924,6 +1116,12 @@
     "width": 1.73
   },
   {
+    "slug": "renault-symbol",
+    "body": "sedan",
+    "length": 4.17,
+    "width": 1.64
+  },
+  {
     "slug": "skoda-fabia",
     "body": "hatch",
     "length": 3.99,
@@ -952,6 +1150,12 @@
     "body": "liftback",
     "length": 4.66,
     "width": 1.81
+  },
+  {
+    "slug": "skoda-octavia-a8",
+    "body": "liftback",
+    "length": 4.69,
+    "width": 1.83
   },
   {
     "slug": "skoda-rapid",
@@ -990,6 +1194,54 @@
     "width": 1.81
   },
   {
+    "slug": "suzuki-jimny",
+    "body": "box",
+    "length": 3.65,
+    "width": 1.65
+  },
+  {
+    "slug": "suzuki-swift",
+    "body": "hatch",
+    "length": 3.84,
+    "width": 1.74
+  },
+  {
+    "slug": "tank-300",
+    "body": "box",
+    "length": 4.76,
+    "width": 1.93
+  },
+  {
+    "slug": "tenet-t4",
+    "body": "suv",
+    "length": 4.32,
+    "width": 1.83
+  },
+  {
+    "slug": "tenet-t4l",
+    "body": "suv",
+    "length": 4.51,
+    "width": 1.83
+  },
+  {
+    "slug": "tenet-t7",
+    "body": "suv",
+    "length": 4.55,
+    "width": 1.86
+  },
+  {
+    "slug": "toyota-alphard",
+    "body": "box",
+    "length": 4.95,
+    "width": 1.85
+  },
+  {
+    "slug": "toyota-aqua",
+    "body": "hatch",
+    "length": 4.05,
+    "width": 1.7
+  },
+  {
     "slug": "toyota-camry-40",
     "body": "sedan",
     "length": 4.82,
@@ -1014,6 +1266,18 @@
     "width": 1.78
   },
   {
+    "slug": "toyota-corolla-cross",
+    "body": "suv",
+    "length": 4.46,
+    "width": 1.83
+  },
+  {
+    "slug": "toyota-highlander",
+    "body": "suv",
+    "length": 4.97,
+    "width": 1.93
+  },
+  {
     "slug": "toyota-lc-prado",
     "body": "box",
     "length": 4.78,
@@ -1026,10 +1290,34 @@
     "width": 1.98
   },
   {
+    "slug": "toyota-lc300",
+    "body": "box",
+    "length": 4.99,
+    "width": 1.98
+  },
+  {
+    "slug": "toyota-prius",
+    "body": "liftback",
+    "length": 4.54,
+    "width": 1.76
+  },
+  {
     "slug": "toyota-rav4",
     "body": "suv",
     "length": 4.6,
     "width": 1.86
+  },
+  {
+    "slug": "toyota-sienta",
+    "body": "box",
+    "length": 4.26,
+    "width": 1.7
+  },
+  {
+    "slug": "toyota-yaris-cross",
+    "body": "suv",
+    "length": 4.18,
+    "width": 1.77
   },
   {
     "slug": "uaz-hunter",
@@ -1074,6 +1362,12 @@
     "width": 1.7
   },
   {
+    "slug": "vw-taos",
+    "body": "suv",
+    "length": 4.42,
+    "width": 1.84
+  },
+  {
     "slug": "vw-tiguan",
     "body": "suv",
     "length": 4.49,
@@ -1084,5 +1378,11 @@
     "body": "suv",
     "length": 4.88,
     "width": 1.98
+  },
+  {
+    "slug": "zeekr-001",
+    "body": "wagon",
+    "length": 4.98,
+    "width": 2.0
   }
 ]
